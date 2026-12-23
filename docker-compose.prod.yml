@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ner-masking:latest
+    container_name: ner_masking
+    environment:
+      DICTIONARY_PATH: /app/data/dictionary.json
+      NER_AUTH_USER: ${NER_AUTH_USER:-ner}
+      NER_AUTH_PASSWORD: ${NER_AUTH_PASSWORD:?set NER_AUTH_PASSWORD}
+      NER_SECRET_KEY: ${NER_SECRET_KEY:?set NER_SECRET_KEY}
+      NER_COOKIE_SECURE: "true"
+      NER_USERS_DB: /app/data/ner_users.sqlite3
+      AUTO_ORIENT: "true"
+      AUTO_ORIENT_MIN_CONFIDENCE: "1.5"
+    ports:
+      - "127.0.0.1:18078:8002"
+    volumes:
+      - ner_data:/app/data
+    restart: unless-stopped
+    mem_limit: 3g
+    cpus: "2.0"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/', timeout=5)",
+        ]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+
+volumes:
+  ner_data:

@@ -189,13 +189,14 @@
         const list = document.getElementById('entitiesList');
         const pairsList = document.getElementById('pairsList');
         container.innerHTML = ''; list.innerHTML = ''; pairsList.innerHTML = '';
-        currentEntities = data.entities;
-        currentPairs = data.subject_money_pairs || [];
+        const firstPage = data.pages && data.pages.length > 0 ? data.pages[0] : null;
+        currentEntities = firstPage ? (firstPage.entities || []) : (data.entities || []);
+        currentPairs = firstPage ? (firstPage.subject_money_pairs || []) : (data.subject_money_pairs || []);
         document.getElementById('loader').style.display = 'none';
         document.getElementById('jsonBtn').disabled = false;
 
         const img = document.createElement('img');
-        img.src = data.image_base64;
+        img.src = firstPage ? firstPage.image_base64 : data.image_base64;
         img.onload = () => {
             originalImageWidth = img.naturalWidth;
             originalImageHeight = img.naturalHeight;
